@@ -84,7 +84,7 @@ public class ChartView extends View {
             Paint bl = new Paint(Paint.ANTI_ALIAS_FLAG);
             bl.setColor(Ui.ACCENT);
             bl.setTextSize(Ui.dp(getContext(), 10));
-            canvas.drawText("买入 " + String.format(Locale.CHINA, "%.2f", buyPrice),
+            canvas.drawText(Lang.t("买入 ", "Buy ") + String.format(Locale.CHINA, "%.2f", buyPrice),
                     padL + Ui.dp(getContext(), 2), y - Ui.dp(getContext(), 3), bl);
         }
 

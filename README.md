@@ -30,7 +30,7 @@
 4. 选择数量、买入价和长期/短期分组，先看模拟预演。
 5. 确认后加入模拟持仓，之后刷新行情即可查看市值、到手金额和净盈亏。
 
-当前版本：**v0.4.1**。源码可直接用 Android Studio 打开；命令行构建方法见下方“构建方法”。
+当前版本：**v0.5.0**。源码可直接用 Android Studio 打开；命令行构建方法见下方“构建方法”。
 APK 为 debug 签名试用包，不随源码仓库提交，正式分发时应使用自己的签名密钥重新打包。
 
 <!-- 截图占位：把截图放到 docs/ 下后取消注释
@@ -97,6 +97,11 @@ APK 为 debug 签名试用包，不随源码仓库提交，正式分发时应使
   字母股小科普（A股/B股/H股/N股/S股，含本版未支持的明说），条条列清。
 - **费率/汇率可改**：全部费率与汇率可在 APP 内修改并保存（SharedPreferences，数据只存本地）。
 - **刷新行情**：打开自动刷新，也可手动刷新；拉取失败保留上次价格并提示，不清零。
+- **中英文切换**：首页右上角齿轮「设置」里可切换中文 / EN，默认跟随系统语言
+  （系统中文显示中文，否则英文），手动选择后记住；股票名称保持行情原文。
+- **检查更新**：打开首页时后台查一次 GitHub Releases 最新版，有新版弹窗提示
+  （同一新版只提示一次，忽略后不再弹）；设置里也可手动检查。查不到/网络失败
+  自动检查静默跳过，不影响使用；点「去下载」跳浏览器打开 Release 页。
 - 查不到行情时可手动填名称和买入价添加（现价先等于买入价并标注未刷新）；
   价格为0的持仓不允许添加。
 
@@ -157,7 +162,7 @@ APP 内有「模拟规则说明」页，条条列清；添加页选股时同步�
 ```bash
 # 需要 JDK 17 和 Android SDK（platforms;android-34、build-tools;34.0.0）
 JAVA_HOME=/path/to/jdk17 ANDROID_SDK=/path/to/android-sdk ./build-apk.sh
-# 产物：dist/simulated-portfolio-v0.4.1-debug.apk（debug 签名，仅供试用）
+# 产物：dist/simulated-portfolio-v0.5.0-debug.apk（debug 签名，仅供试用）
 ```
 
 费用计算校验（无 JUnit 依赖，普通 JVM 即可跑）：
@@ -165,7 +170,7 @@ JAVA_HOME=/path/to/jdk17 ANDROID_SDK=/path/to/android-sdk ./build-apk.sh
 ```bash
 SRC=app/src/main/java/com/gjh02439/simportfolio
 javac -encoding UTF-8 -d /tmp/classes $SRC/Position.java $SRC/FeeSettings.java \
-      $SRC/Calc.java $SRC/Rules.java $SRC/TradingCalendar.java $SRC/QuoteClient.java \
+      $SRC/Calc.java $SRC/Rules.java $SRC/TradingCalendar.java $SRC/QuoteClient.java $SRC/Lang.java $SRC/UpdateChecker.java \
       app/src/test/java/com/gjh02439/simportfolio/CalcCheck.java
 java -cp /tmp/classes com.gjh02439.simportfolio.CalcCheck
 ```
@@ -183,6 +188,8 @@ app/src/main/java/com/gjh02439/simportfolio/
   TradingCalendar.java  内置交易日历（2026-2027）：休市/半日市/状态/下一开盘
   Position.java         持仓模型与代码识别
   FeeSettings.java      费率与汇率假设
+  Lang.java             界面语言（中文/English 显示层翻译）
+  UpdateChecker.java    检查更新（GitHub Releases 最新版）
   Store.java            本地保存（空仓起步，无预置数据）
   ChartView.java        走势折线图（自定义 View）
   Ui.java               界面小工具

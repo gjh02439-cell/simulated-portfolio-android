@@ -41,7 +41,7 @@ risking real money. Data is stored only on the phone.
 5. Confirm to add it to the simulated portfolio, then refresh quotes to track
    market value, sell proceeds, and net profit/loss.
 
-Current version: **v0.4.1**. Download the APK from
+Current version: **v0.5.0**. Download the APK from
 [Releases](https://github.com/gjh02439-cell/simulated-portfolio-android/releases).
 Note: the APK is a debug-signed trial build.
 
@@ -74,6 +74,13 @@ Note: the APK is a debug-signed trial build.
   position, with weekly change, range high/low, and a buy-price line. If
   history cannot be fetched, it says so instead of drawing fake data.
 - **Privacy**: positions are stored only on the device. No account, no server.
+- **Chinese / English UI**: switch language in Settings (gear icon on the home
+  screen). Defaults to the system language (Chinese system → Chinese, otherwise
+  English); manual choice is remembered. Stock names stay as quoted.
+- **Update check**: on launch the app checks GitHub Releases in the background
+  and prompts once per new version (ignored versions stay quiet); manual check
+  is in Settings. Failures are silent for auto-checks and never block quotes;
+  "Download" opens the Release page in the browser.
 
 ## Market data
 
@@ -92,7 +99,7 @@ minSdk 26, targetSdk 34.
 
 ```bash
 JAVA_HOME=/path/to/jdk17 ANDROID_SDK=/path/to/android-sdk ./build-apk.sh
-# Output: dist/simulated-portfolio-v0.4.1-debug.apk (debug-signed, trial only)
+# Output: dist/simulated-portfolio-v0.5.0-debug.apk (debug-signed, trial only)
 ```
 
 See the [Chinese README](README.md) for the full rule table and project layout.

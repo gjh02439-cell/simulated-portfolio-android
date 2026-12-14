@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * 费用与解析校验（无 JUnit 依赖，直接用 java 运行）：
- *   javac -d /tmp/classes app/src/main/java/com/gjh02439/simportfolio/{Position,FeeSettings,Calc,Rules,TradingCalendar,QuoteClient}.java \
+ *   javac -d /tmp/classes app/src/main/java/com/gjh02439/simportfolio/{Position,FeeSettings,Calc,Rules,TradingCalendar,QuoteClient,Lang,UpdateChecker}.java \
  *         app/src/test/java/com/gjh02439/simportfolio/CalcCheck.java
  *   java -cp /tmp/classes com.gjh02439.simportfolio.CalcCheck
  * 全部使用虚构代码与整数价格的手算算例，验证费用公式本身，不含任何真实持仓数据。
@@ -522,6 +522,41 @@ public class CalcCheck {
         hkSync.hkBuyFxManual = true;
         check("港股手动买入汇率不被同步",
                 Calc.defaultBuyFx(Position.Market.HK, hkSync), 0.85, 0.0001);
+
+
+        // ---- 检查更新：版本比较与 Release 解析 ----
+        checkTrue("版本 v0.10.0 > v0.9.0",
+                UpdateChecker.compareVersions("v0.10.0", "0.9.0") > 0);
+        checkTrue("版本 v0.5.0 == 0.5.0",
+                UpdateChecker.compareVersions("v0.5.0", "0.5.0") == 0);
+        checkTrue("版本 v0.4.1 < 0.5.0",
+                UpdateChecker.compareVersions("v0.4.1", "0.5.0") < 0);
+        checkTrue("版本多段 v1.0.1 > v1.0",
+                UpdateChecker.isNewer("v1.0.1", "1.0"));
+        UpdateChecker.Release rel = UpdateChecker.parseRelease(
+                "{\"tag_name\": \"v0.5.0\", \"html_url\": \"https://example.invalid/r\"}");
+        checkTrue("Release 解析 tag/url",
+                rel != null && "v0.5.0".equals(rel.tag)
+                        && "https://example.invalid/r".equals(rel.htmlUrl));
+        checkTrue("Release 解析失败返回 null",
+                UpdateChecker.parseRelease("{}") == null);
+
+        // ---- 英文文案抽查（切英文后恢复中文） ----
+        Lang.setEnglish(true);
+        checkTrue("英文市场标签", "A-shares".equals(Position.marketLabel(Position.Market.A_SHARE)));
+        checkTrue("英文分组标签", "Long-term".equals(
+                pos("600000", "x", Position.Market.A_SHARE,
+                        Position.Group.LONG, 10, 100, 10).groupLabel()));
+        checkTrue("英文节日名", "Spring Festival".equals(Lang.holiday("春节")));
+        checkTrue("英文日期标签",
+                TradingCalendar.dateLabel(shanghai(2026, 12, 14, 9, 30))
+                        .equals("Dec 14 (Mon)"));
+        checkTrue("英文状态行含 Next open",
+                TradingCalendar.statusLine(Position.Market.US,
+                        shanghai(2026, 12, 14, 19, 45).getTimeInMillis())
+                        .contains("Next open:"));
+        Lang.setEnglish(false);
+        checkTrue("切回中文标签", "A股".equals(Position.marketLabel(Position.Market.A_SHARE)));
 
         System.out.println(failures == 0 ? "\n全部校验通过" : "\n有 " + failures + " 项失败");
         if (failures > 0) System.exit(1);

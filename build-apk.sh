@@ -12,7 +12,7 @@ ANDROID_SDK="${ANDROID_SDK:-$HOME/workspace/tools/android-sdk}"
 BUILD_TOOLS="$ANDROID_SDK/build-tools/34.0.0"
 ANDROID_JAR="$ANDROID_SDK/platforms/android-34/android.jar"
 KEYSTORE="${DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}"
-OUT="dist/simulated-portfolio-v0.4.1-debug.apk"
+OUT="dist/simulated-portfolio-v0.5.0-debug.apk"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -29,7 +29,7 @@ sed 's|<manifest |<manifest package="com.gjh02439.simportfolio" |' \
     -I "$ANDROID_JAR" \
     --manifest "$WORK/AndroidManifest.xml" \
     --min-sdk-version 26 --target-sdk-version 34 \
-    --version-code 7 --version-name 0.4.1 \
+    --version-code 8 --version-name 0.5.0 \
     "$WORK/res.zip"
 
 echo "== 编译 Java =="

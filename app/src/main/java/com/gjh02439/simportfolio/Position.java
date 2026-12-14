@@ -55,15 +55,15 @@ public class Position {
     public static String unitName(Market market) {
         switch (market) {
             case A_SHARE:
-            case HK: return "手";
+            case HK: return Lang.t("手", "lot");
             case US:
-            case N_SHARE: return "股";
-            default: return "克";
+            case N_SHARE: return Lang.t("股", "sh");
+            default: return Lang.t("克", "g");
         }
     }
 
     public static String quantityUnit(Market market) {
-        return market == Market.GOLD ? "克" : "股";
+        return market == Market.GOLD ? Lang.t("克", "g") : Lang.t("股", "sh");
     }
 
     public static String currencySymbol(Market market) {
@@ -77,11 +77,11 @@ public class Position {
 
     public static String marketLabel(Market market) {
         switch (market) {
-            case A_SHARE: return "A股";
-            case HK: return "港股";
-            case US: return "美股";
-            case N_SHARE: return "N股";
-            default: return "黄金";
+            case A_SHARE: return Lang.t("A股", "A-shares");
+            case HK: return Lang.t("港股", "HK");
+            case US: return Lang.t("美股", "US");
+            case N_SHARE: return Lang.t("N股", "N-shares");
+            default: return Lang.t("黄金", "Gold");
         }
     }
 
@@ -157,9 +157,9 @@ public class Position {
 
     public String groupLabel() {
         switch (group) {
-            case LONG: return "长期";
-            case SHORT: return "短期";
-            default: return "例外·不计入";
+            case LONG: return Lang.t("长期", "Long-term");
+            case SHORT: return Lang.t("短期", "Short-term");
+            default: return Lang.t("例外·不计入", "Excluded");
         }
     }
 }

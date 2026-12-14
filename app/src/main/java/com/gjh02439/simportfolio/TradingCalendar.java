@@ -334,9 +334,16 @@ public final class TradingCalendar {
     // ---------- 文案 ----------
 
     private static final String[] WEEKDAYS = {"周日", "周一", "周二", "周三", "周四", "周五", "周六"};
+    private static final String[] WEEKDAYS_EN = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    private static final String[] MONTHS_EN = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
     /** 「2月24日（周二）」 */
     public static String dateLabel(Calendar c) {
+        if (Lang.isEn()) {
+            return MONTHS_EN[c.get(Calendar.MONTH)] + " " + c.get(Calendar.DAY_OF_MONTH)
+                    + " (" + WEEKDAYS_EN[c.get(Calendar.DAY_OF_WEEK) - 1] + ")";
+        }
         return (c.get(Calendar.MONTH) + 1) + "月" + c.get(Calendar.DAY_OF_MONTH) + "日（"
                 + WEEKDAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + "）";
     }
@@ -346,33 +353,33 @@ public final class TradingCalendar {
         switch (st.phase) {
             case AUCTION:
                 return st.market == Position.Market.HK
-                        ? "竞价时段（9:00-9:30）" : "集合竞价时段（9:15-9:25，定开盘价）";
-            case PRE_OPEN: return "集合竞价结束，等待 9:30 开盘";
+                        ? Lang.t("竞价时段（9:00-9:30）", "Pre-open auction (9:00-9:30)") : Lang.t("集合竞价时段（9:15-9:25，定开盘价）", "Call auction (9:15-9:25, sets open)");
+            case PRE_OPEN: return Lang.t("集合竞价结束，等待 9:30 开盘", "Call auction ended, waiting for 9:30 open");
             case TRADING: {
                 String base;
                 switch (st.market) {
                     case HK: base = st.earlyCloseToday
-                            ? "交易中（今日半日市，12:00 收市）"
-                            : "交易中（9:30-12:00 / 13:00-16:00）"; break;
+                            ? Lang.t("交易中（今日半日市，12:00 收市）", "Trading (half day today, closes 12:00)")
+                            : Lang.t("交易中（9:30-12:00 / 13:00-16:00）", "Trading (9:30-12:00 / 13:00-16:00)"); break;
                     case US:
                     case N_SHARE: base = st.earlyCloseToday
-                            ? "交易中（今日提前收盘，美东 13:00 收市）"
-                            : "交易中（美东 9:30-16:00）"; break;
-                    default: base = "交易中（9:30-11:30 / 13:00-15:00）"; break;
+                            ? Lang.t("交易中（今日提前收盘，美东 13:00 收市）", "Trading (early close today, 13:00 ET)")
+                            : Lang.t("交易中（美东 9:30-16:00）", "Trading (9:30-16:00 ET)"); break;
+                    default: base = Lang.t("交易中（9:30-11:30 / 13:00-15:00）", "Trading (9:30-11:30 / 13:00-15:00)"); break;
                 }
                 return base;
             }
             case LUNCH:
                 return st.market == Position.Market.HK
-                        ? "午间休市（12:00-13:00）" : "午间休市（11:30-13:00）";
+                        ? Lang.t("午间休市（12:00-13:00）", "Lunch break (12:00-13:00)") : Lang.t("午间休市（11:30-13:00）", "Lunch break (11:30-13:00)");
             case WEEKEND:
                 return st.holidayName != null
-                        ? "节假日休市（" + st.holidayName + "）" : "周末休市";
+                        ? Lang.t("节假日休市（", "Holiday — closed (") + Lang.holiday(st.holidayName) + Lang.t("）", ")") : Lang.t("周末休市", "Weekend — closed");
             case HOLIDAY:
-                return "节假日休市（" + st.holidayName + "）";
+                return Lang.t("节假日休市（", "Holiday — closed (") + Lang.holiday(st.holidayName) + Lang.t("）", ")");
             default:
                 if (st.earlyCloseToday && st.holidayName != null) {
-                    return "已收盘（今日半日市，" + st.holidayName + "）";
+                    return Lang.t("已收盘（今日半日市，", "Closed (half day today, ") + Lang.holiday(st.holidayName) + Lang.t("）", ")");
                 }
                 if (st.beforeOpen) {
                     // 交易日还没到时间：说清几点开盘，不能只给日期让人误会
@@ -384,16 +391,16 @@ public final class TradingCalendar {
                             boolean tonight = bj.get(Calendar.YEAR) == bjNow.get(Calendar.YEAR)
                                     && bj.get(Calendar.DAY_OF_YEAR)
                                             == bjNow.get(Calendar.DAY_OF_YEAR);
-                            return "未开盘（北京时间" + (tonight ? "今晚" : "")
-                                    + timeLabel(bj) + "开盘）";
+                            return Lang.t("未开盘（北京时间", "Not open yet (opens ") + (tonight ? Lang.t("今晚", "tonight ") : "")
+                                    + timeLabel(bj) + Lang.t("开盘）", " Beijing)");
                         }
                         case HK:
-                            return "未开盘（9:00竞价，9:30开盘）";
+                            return Lang.t("未开盘（9:00竞价，9:30开盘）", "Not open yet (auction 9:00, opens 9:30)");
                         default:
-                            return "未开盘（9:15集合竞价，9:30开盘）";
+                            return Lang.t("未开盘（9:15集合竞价，9:30开盘）", "Not open yet (call auction 9:15, opens 9:30)");
                     }
                 }
-                return "已收盘";
+                return Lang.t("已收盘", "Closed");
         }
     }
 
@@ -417,7 +424,7 @@ public final class TradingCalendar {
     /** 美东当时是夏令时还是冬令时。 */
     public static String usDstLabel(Calendar nextOpenNy) {
         return TimeZone.getTimeZone("America/New_York")
-                .inDaylightTime(nextOpenNy.getTime()) ? "夏令时" : "冬令时";
+                .inDaylightTime(nextOpenNy.getTime()) ? Lang.t("夏令时", "daylight time") : Lang.t("冬令时", "standard time");
     }
 
     /**
@@ -430,21 +437,21 @@ public final class TradingCalendar {
     public static String nextOpenLabel(Status st) {
         if (st == null || st.nextOpen == null) return "";
         if (st.phase == Phase.LUNCH) {
-            return "今天" + timeLabel(st.nextOpen) + "继续交易（北京时间）";
+            return Lang.t("今天", "Resumes today ") + timeLabel(st.nextOpen) + Lang.t("继续交易（北京时间）", " (Beijing)");
         }
         switch (st.market) {
             case US:
             case N_SHARE: {
                 Calendar bj = beijingOf(st.nextOpen);
-                return dateLabel(bj) + "北京时间" + timeLabel(bj)
-                        + " / 美东时间" + timeLabel(st.nextOpen)
-                        + "（" + usDstLabel(st.nextOpen) + "）";
+                return dateLabel(bj) + Lang.t("北京时间", " Beijing ") + timeLabel(bj)
+                        + Lang.t(" / 美东时间", " / ET ") + timeLabel(st.nextOpen)
+                        + Lang.t("（", " (") + usDstLabel(st.nextOpen) + Lang.t("）", ")");
             }
             case HK:
-                return dateLabel(st.nextOpen) + "香港时间" + timeLabel(st.nextOpen)
-                        + "（与北京时间相同）";
+                return dateLabel(st.nextOpen) + Lang.t("香港时间", " Hong Kong ") + timeLabel(st.nextOpen)
+                        + Lang.t("（与北京时间相同）", " (same as Beijing)");
             default:
-                return dateLabel(st.nextOpen) + "北京时间" + timeLabel(st.nextOpen);
+                return dateLabel(st.nextOpen) + Lang.t("北京时间", " Beijing ") + timeLabel(st.nextOpen);
         }
     }
 
@@ -453,15 +460,15 @@ public final class TradingCalendar {
      * 以及下一开盘的双时区时刻。
      */
     public static String notOpenMessage(Status st) {
-        String label = st.market == Position.Market.US ? "美股/N股"
+        String label = st.market == Position.Market.US ? Lang.t("美股/N股", "US/N-shares")
                 : Position.marketLabel(st.market);
-        String next = st.nextOpen != null ? "下一开盘：" + nextOpenLabel(st) + "。" : "";
+        String next = st.nextOpen != null ? Lang.t("下一开盘：", "Next open: ") + nextOpenLabel(st) + Lang.t("。", ".") : "";
         switch (st.phase) {
             case LUNCH:
-                return label + "现在午间休市，真实下单不会成交。" + next;
+                return label + Lang.t("现在午间休市，真实下单不会成交。", " is on lunch break; real orders will not fill. ") + next;
             case HOLIDAY:
             case WEEKEND:
-                return label + "现在" + phaseLabel(st) + "，没开盘，真实下单不会成交。" + next;
+                return label + Lang.t("现在", ": ") + phaseLabel(st) + Lang.t("，没开盘，真实下单不会成交。", ". Real orders will not fill. ") + next;
             case CLOSED:
             default:
                 if (st.beforeOpen) {
@@ -472,19 +479,19 @@ public final class TradingCalendar {
                         boolean tonight = bj.get(Calendar.YEAR) == bjNow.get(Calendar.YEAR)
                                 && bj.get(Calendar.DAY_OF_YEAR)
                                         == bjNow.get(Calendar.DAY_OF_YEAR);
-                        return label + (tonight ? "今晚" : "")
-                                + "还没开盘：北京时间" + timeLabel(bj) + " / 美东时间"
-                                + timeLabel(st.nextOpen) + "（" + usDstLabel(st.nextOpen)
-                                + "）才开盘，现在还没到时间，真实下单不会成交。";
+                        return label + (tonight ? Lang.t("今晚", " tonight") : "")
+                                + Lang.t("还没开盘：北京时间", " has not opened yet: opens Beijing ") + timeLabel(bj) + Lang.t(" / 美东时间", " / ET ")
+                                + timeLabel(st.nextOpen) + Lang.t("（", " (") + usDstLabel(st.nextOpen)
+                                + Lang.t("）才开盘，现在还没到时间，真实下单不会成交。", "). It is not time yet; real orders will not fill.");
                     }
                     if (st.market == Position.Market.HK) {
-                        return label + "今天还没开盘：香港时间9:00竞价、9:30开盘"
-                                + "（与北京时间相同），现在还没到时间，真实下单不会成交。";
+                        return label + Lang.t("今天还没开盘：香港时间9:00竞价、9:30开盘", " has not opened yet today: auction 9:00, opens 9:30 Hong Kong time")
+                                + Lang.t("（与北京时间相同），现在还没到时间，真实下单不会成交。", " (same as Beijing). It is not time yet; real orders will not fill.");
                     }
-                    return label + "今天还没开盘：北京时间9:15-9:25集合竞价可挂单、"
-                            + "9:30正式开盘，现在还没到时间，真实下单不会成交。";
+                    return label + Lang.t("今天还没开盘：北京时间9:15-9:25集合竞价可挂单、", " has not opened yet today: call auction 9:15-9:25 Beijing time, ")
+                            + Lang.t("9:30正式开盘，现在还没到时间，真实下单不会成交。", "opens 9:30. It is not time yet; real orders will not fill.");
                 }
-                return label + "今天已收盘，真实下单不会成交。" + next;
+                return label + Lang.t("今天已收盘，真实下单不会成交。", " has closed today; real orders will not fill. ") + next;
         }
     }
 
@@ -495,15 +502,15 @@ public final class TradingCalendar {
     public static String statusLine(Position.Market market, long nowMillis) {
         Status st = status(market, nowMillis);
         StringBuilder sb = new StringBuilder();
-        sb.append(market == Position.Market.US ? "美股/N股" : Position.marketLabel(market))
-                .append("：").append(phaseLabel(st));
+        sb.append(market == Position.Market.US ? Lang.t("美股/N股", "US/N-shares") : Position.marketLabel(market))
+                .append(Lang.t("：", ": ")).append(phaseLabel(st));
         if (st.nextOpen != null) {
-            sb.append(st.phase == Phase.LUNCH ? " · " : " · 下一开盘：")
+            sb.append(st.phase == Phase.LUNCH ? " · " : Lang.t(" · 下一开盘：", " · Next open: "))
                     .append(nextOpenLabel(st));
         }
         if (!st.calendarCovered
                 || (st.nextOpen != null && !isCoveredYear(st.nextOpen.get(Calendar.YEAR)))) {
-            sb.append("（日历未覆盖该年份，以交易所公告为准）");
+            sb.append(Lang.t("（日历未覆盖该年份，以交易所公告为准）", " (calendar does not cover this year; exchange announcements prevail)"));
         }
         return sb.toString();
     }

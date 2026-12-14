@@ -58,15 +58,15 @@ public final class Calc {
         switch (p.market) {
             case A_SHARE: {
                 double commission = Math.max(tradeCny * s.aCommissionWan / 10000.0, s.aCommissionMin);
-                fees.add(new FeeItem("佣金（万" + trimNum(s.aCommissionWan) + "，最低¥"
-                        + trimNum(s.aCommissionMin) + "）", commission));
-                fees.add(new FeeItem("过户费（万" + trimNum(s.aTransferWan) + "）",
+                fees.add(new FeeItem(Lang.t("佣金（万", "Commission (per 10k: ") + trimNum(s.aCommissionWan) + Lang.t("，最低¥", ", min ¥")
+                        + trimNum(s.aCommissionMin) + Lang.t("）", ")"), commission));
+                fees.add(new FeeItem(Lang.t("过户费（万", "Transfer fee (per 10k: ") + trimNum(s.aTransferWan) + Lang.t("）", ")"),
                         tradeCny * s.aTransferWan / 10000.0));
                 break;
             }
             case US:
             case N_SHARE:
-                fees.add(new FeeItem("佣金 $" + trimNum(s.usCommissionUsd),
+                fees.add(new FeeItem(Lang.t("佣金 $", "Commission $") + trimNum(s.usCommissionUsd),
                         s.usCommissionUsd * effectiveBuyFx(p, s)));
                 break;
             case HK:
@@ -74,7 +74,7 @@ public final class Calc {
                         effectiveBuyFx(p, s)));
                 break;
             case GOLD:
-                fees.add(new FeeItem("买入点差 " + trimNum(s.goldSpreadPct) + "%",
+                fees.add(new FeeItem(Lang.t("买入点差 ", "Buy spread ") + trimNum(s.goldSpreadPct) + "%",
                         tradeCny * s.goldSpreadPct / 100.0));
                 break;
         }
@@ -87,24 +87,24 @@ public final class Calc {
         switch (p.market) {
             case A_SHARE: {
                 double commission = Math.max(marketValueCny * s.aCommissionWan / 10000.0, s.aCommissionMin);
-                fees.add(new FeeItem("佣金（万" + trimNum(s.aCommissionWan) + "，最低¥"
-                        + trimNum(s.aCommissionMin) + "）", commission));
-                fees.add(new FeeItem("印花税（万" + trimNum(s.aStampWan) + "）",
+                fees.add(new FeeItem(Lang.t("佣金（万", "Commission (per 10k: ") + trimNum(s.aCommissionWan) + Lang.t("，最低¥", ", min ¥")
+                        + trimNum(s.aCommissionMin) + Lang.t("）", ")"), commission));
+                fees.add(new FeeItem(Lang.t("印花税（万", "Stamp duty (per 10k: ") + trimNum(s.aStampWan) + Lang.t("）", ")"),
                         marketValueCny * s.aStampWan / 10000.0));
-                fees.add(new FeeItem("过户费（万" + trimNum(s.aTransferWan) + "）",
+                fees.add(new FeeItem(Lang.t("过户费（万", "Transfer fee (per 10k: ") + trimNum(s.aTransferWan) + Lang.t("）", ")"),
                         marketValueCny * s.aTransferWan / 10000.0));
                 break;
             }
             case US:
             case N_SHARE:
-                fees.add(new FeeItem("佣金 $" + trimNum(s.usCommissionUsd),
+                fees.add(new FeeItem(Lang.t("佣金 $", "Commission $") + trimNum(s.usCommissionUsd),
                         s.usCommissionUsd * s.currentFx));
                 break;
             case HK:
                 fees.addAll(hkFees(s, marketValueCny / s.hkCurrentFx, s.hkCurrentFx));
                 break;
             case GOLD:
-                fees.add(new FeeItem("卖出点差 " + trimNum(s.goldSpreadPct) + "%",
+                fees.add(new FeeItem(Lang.t("卖出点差 ", "Sell spread ") + trimNum(s.goldSpreadPct) + "%",
                         marketValueCny * s.goldSpreadPct / 100.0));
                 break;
         }
@@ -120,16 +120,16 @@ public final class Calc {
         List<FeeItem> fees = new ArrayList<>();
         double commission = Math.max(amountHkd * s.hkCommissionPct / 100.0,
                 s.hkCommissionMinHkd);
-        fees.add(new FeeItem("佣金（" + trimNum(s.hkCommissionPct) + "%，最低HK$"
-                + trimNum(s.hkCommissionMinHkd) + "）", commission * fx));
+        fees.add(new FeeItem(Lang.t("佣金（", "Commission (") + trimNum(s.hkCommissionPct) + Lang.t("%，最低HK$", "%, min HK$")
+                + trimNum(s.hkCommissionMinHkd) + Lang.t("）", ")"), commission * fx));
         double stamp = Math.ceil(amountHkd * s.hkStampPct / 100.0);
-        fees.add(new FeeItem("印花税（" + trimNum(s.hkStampPct) + "%，买卖都收）",
+        fees.add(new FeeItem(Lang.t("印花税（", "Stamp duty (") + trimNum(s.hkStampPct) + Lang.t("%，买卖都收）", "%, both sides)"),
                 stamp * fx));
-        fees.add(new FeeItem("证监会征费（" + trimNum(s.hkSfcPct) + "%）",
+        fees.add(new FeeItem(Lang.t("证监会征费（", "SFC levy (") + trimNum(s.hkSfcPct) + Lang.t("%）", "%)"),
                 roundCent(amountHkd * s.hkSfcPct / 100.0) * fx));
-        fees.add(new FeeItem("交易费（" + trimNum(s.hkTradingPct) + "%）",
+        fees.add(new FeeItem(Lang.t("交易费（", "Trading fee (") + trimNum(s.hkTradingPct) + Lang.t("%）", "%)"),
                 roundCent(amountHkd * s.hkTradingPct / 100.0) * fx));
-        fees.add(new FeeItem("会财局征费（" + trimNum(s.hkAfrcPct) + "%）",
+        fees.add(new FeeItem(Lang.t("会财局征费（", "AFRC levy (") + trimNum(s.hkAfrcPct) + Lang.t("%）", "%)"),
                 roundCent(amountHkd * s.hkAfrcPct / 100.0) * fx));
         return fees;
     }

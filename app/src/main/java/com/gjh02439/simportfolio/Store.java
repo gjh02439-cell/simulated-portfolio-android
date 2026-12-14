@@ -84,6 +84,21 @@ public final class Store {
         }
     }
 
+    /**
+     * 界面语言：用户手动选过以手动为准（"zh"/"en"），
+     * 没选过跟随系统语言（系统中文→中文，否则英文）。返回 true 表示英文。
+     */
+    public static boolean loadLanguage(Context ctx) {
+        String saved = prefs(ctx).getString("language", null);
+        if ("en".equals(saved)) return true;
+        if ("zh".equals(saved)) return false;
+        return !"zh".equals(java.util.Locale.getDefault().getLanguage());
+    }
+
+    public static void saveLanguage(Context ctx, boolean english) {
+        prefs(ctx).edit().putString("language", english ? "en" : "zh").apply();
+    }
+
     public static FeeSettings loadSettings(Context ctx) {
         FeeSettings s = new FeeSettings();
         String json = prefs(ctx).getString("settings", null);
